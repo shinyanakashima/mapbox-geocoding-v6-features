@@ -22,22 +22,11 @@ const $ = <T extends HTMLElement>(sel: string): T => {
 
 const form = $<HTMLFormElement>("#search-form");
 const queryInput = $<HTMLInputElement>("#query");
-const countryInput = $<HTMLInputElement>("#country");
-const languageInput = $<HTMLInputElement>("#language");
 const entrancesInput = $<HTMLInputElement>("#entrances");
 const statusEl = $<HTMLDivElement>("#status");
 const resultsEl = $<HTMLDivElement>("#results");
 
 const map = new ResultMap($<HTMLDivElement>("#map"));
-
-/** 入力欄のカンマ区切り国コードを配列へ変換する。 */
-function parseCountries(value: string): string[] | undefined {
-  const list = value
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  return list.length ? list : undefined;
-}
 
 function setStatus(message: string, kind: "info" | "error" = "info"): void {
   statusEl.textContent = message;
@@ -111,8 +100,6 @@ form.addEventListener("submit", async (e) => {
   setStatus("検索中…");
   try {
     const res = await forwardGeocode(query, {
-      country: parseCountries(countryInput.value),
-      language: languageInput.value.trim() || undefined,
       entrances: entrancesInput.checked,
       limit: 10,
       autocomplete: false,
@@ -128,7 +115,6 @@ map.onClick(async (lng, lat) => {
   setStatus(`逆ジオコーディング中… (${lat.toFixed(5)}, ${lng.toFixed(5)})`);
   try {
     const res = await reverseGeocode(lng, lat, {
-      language: languageInput.value.trim() || undefined,
       entrances: entrancesInput.checked,
       limit: 1,
     });
