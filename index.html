@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mapbox Geocoding v6 Features</title>
+  </head>
+  <body>
+    <div id="app">
+      <aside class="sidebar">
+        <header>
+          <h1>Mapbox Geocoding v6 Features</h1>
+          <p>住所検索・逆ジオコーディング・建物入口の検証サンプル</p>
+        </header>
+
+        <form id="search-form">
+          <label>
+            検索ワード (住所・地名)
+            <input
+              id="query"
+              type="text"
+              placeholder="例: 東京都千代田区丸の内1-9-1"
+              autocomplete="off"
+            />
+          </label>
+          <div class="row">
+            <label>
+              国フィルタ (任意)
+              <input id="country" type="text" placeholder="例: jp,us" autocomplete="off" />
+            </label>
+            <label>
+              言語 (任意)
+              <input id="language" type="text" placeholder="例: ja" autocomplete="off" />
+            </label>
+          </div>
+          <label class="checkbox">
+            <input id="entrances" type="checkbox" checked />
+            建物入口情報を取得 (entrances=true)
+          </label>
+          <button type="submit">検索</button>
+        </form>
+
+        <div id="status"></div>
+        <div id="results"></div>
+      </aside>
+
+      <div id="map"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
