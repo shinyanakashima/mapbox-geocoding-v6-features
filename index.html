@@ -22,13 +22,35 @@
               placeholder="例: 東京都千代田区丸の内1-9-1"
               autocomplete="off"
             />
+            <small class="hint">→ <b>forward</b> (順ジオコーディング)</small>
           </label>
           <label class="checkbox">
             <input id="entrances" type="checkbox" checked />
             建物入口情報を取得 (entrances=true)
           </label>
           <button type="submit">検索</button>
+          <small class="hint map-hint">
+            地図をクリック → <b>reverse</b> (逆ジオコーディング)
+          </small>
         </form>
+
+        <details class="legend">
+          <summary>機能タグの凡例</summary>
+          <ul>
+            <li><span class="feat" data-feat="source">forward / reverse</span> 検索方式 (順 / 逆)</li>
+            <li><span class="feat" data-feat="base">基本</span> v6 共通レスポンス (種別・座標)</li>
+            <li><span class="feat" data-feat="context">context</span> 住所階層 (国など)</li>
+            <li><span class="feat" data-feat="entrances">entrances</span> 建物入口 (<code>entrances=true</code>)</li>
+            <li><span class="feat" data-feat="routable">routable_points</span> 経路探索用の点</li>
+            <li><span class="feat" data-feat="match">match_code</span> 住所マッチ精度 (Smart Address Match)</li>
+          </ul>
+          <p class="legend-map">地図マーカー:
+            <span class="swatch" style="background:#e4572e"></span>結果(主)
+            <span class="swatch" style="background:#4a6fa5"></span>結果(他)
+            <span class="swatch" style="background:#2e9e5b"></span>入口
+            <span class="swatch" style="background:#d4a017"></span>経路点
+          </p>
+        </details>
 
         <div id="status"></div>
         <div id="results"></div>

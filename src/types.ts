@@ -74,8 +74,33 @@ export interface GeocodeProperties {
   context: GeocodeContext;
   /** `entrances=true` 指定かつデータがある場合に返る建物入口の配列。 */
   entrances?: Entrance[];
-  /** マッチ精度 (address feature の場合 "rooftop" / "point" など)。 */
-  match_code?: Record<string, unknown>;
+  /**
+   * 住所マッチの精度 (Smart Address Match)。forward の address feature で返る。
+   * 各コンポーネントが入力とどう一致したか、および総合 confidence を示す。
+   */
+  match_code?: MatchCode;
+}
+
+/** match_code の各コンポーネントが取りうる一致状態。 */
+export type MatchComponentStatus =
+  | "matched"
+  | "unmatched"
+  | "not_applicable"
+  | "inferred"
+  | "plausible";
+
+/** match_code の総合信頼度。 */
+export type MatchConfidence = "exact" | "high" | "medium" | "low";
+
+export interface MatchCode {
+  confidence: MatchConfidence;
+  address_number?: MatchComponentStatus;
+  street?: MatchComponentStatus;
+  postcode?: MatchComponentStatus;
+  place?: MatchComponentStatus;
+  region?: MatchComponentStatus;
+  locality?: MatchComponentStatus;
+  country?: MatchComponentStatus;
 }
 
 export interface GeocodeFeature {
