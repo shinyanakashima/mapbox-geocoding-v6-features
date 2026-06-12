@@ -1,28 +1,86 @@
 /**
  * MapLibre GL JS による地図表示と検索結果の可視化。
  *
- * 地図のベースタイルは OpenStreetMap ラスタを使用するため、Mapbox の
- * スタイルアクセスは不要 (必要なのは Geocoding 用トークンのみ)。
+ * ベースタイルは国土地理院（GSI）の標準地図 / シームレス空中写真を使用し、
+ * コントロールで切り替えられる。いずれも API キー不要のため、必要な認証は
+ * Geocoding 用の Mapbox トークンのみ。
  */
 
 import maplibregl, { type LngLatLike, type StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeocodeFeature } from "./types.ts";
 
-/** OSM ラスタタイルのみのミニマルなスタイル。 */
-const OSM_STYLE: StyleSpecification = {
+const GSI_ATTRIBUTION =
+  '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>';
+
+/** 地理院タイル（標準地図＝std / シームレス空中写真＝seamlessphoto）。 */
+const GSI_STYLE: StyleSpecification = {
   version: 8,
   sources: {
-    osm: {
+    gsi_std: {
       type: "raster",
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tiles: ["https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png"],
       tileSize: 256,
-      attribution:
-        '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxzoom: 18,
+      attribution: GSI_ATTRIBUTION,
+    },
+    gsi_photo: {
+      type: "raster",
+      tiles: [
+        "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",
+      ],
+      tileSize: 256,
+      maxzoom: 18,
+      attribution: GSI_ATTRIBUTION,
     },
   },
-  layers: [{ id: "osm", type: "raster", source: "osm" }],
+  layers: [
+    { id: "gsi_std", type: "raster", source: "gsi_std" },
+    {
+      id: "gsi_photo",
+      type: "raster",
+      source: "gsi_photo",
+      layout: { visibility: "none" },
+    },
+  ],
 };
+
+type BaseLayer = "std" | "photo";
+
+/** 標準地図 / 衛星写真を切り替えるカスタムコントロール。 */
+class BaseLayerControl implements maplibregl.IControl {
+  private container!: HTMLElement;
+
+  constructor(private readonly onChange: (layer: BaseLayer) => void) {}
+
+  onAdd(): HTMLElement {
+    this.container = document.createElement("div");
+    this.container.className = "maplibregl-ctrl maplibregl-ctrl-group base-switch";
+
+    const make = (layer: BaseLayer, label: string, active: boolean) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = label;
+      btn.dataset.layer = layer;
+      if (active) btn.classList.add("active");
+      btn.addEventListener("click", () => {
+        for (const b of this.container.querySelectorAll("button")) {
+          b.classList.toggle("active", b === btn);
+        }
+        this.onChange(layer);
+      });
+      this.container.appendChild(btn);
+    };
+
+    make("std", "標準", true);
+    make("photo", "衛星", false);
+    return this.container;
+  }
+
+  onRemove(): void {
+    this.container.remove();
+  }
+}
 
 export class ResultMap {
   private readonly map: maplibregl.Map;
@@ -32,17 +90,35 @@ export class ResultMap {
   constructor(container: HTMLElement, center: LngLatLike = [139.767, 35.681]) {
     this.map = new maplibregl.Map({
       container,
-      style: OSM_STYLE,
+      style: GSI_STYLE,
       center,
       zoom: 9,
     });
     this.map.addControl(new maplibregl.NavigationControl(), "top-right");
     this.map.addControl(new maplibregl.ScaleControl());
+    this.map.addControl(
+      new BaseLayerControl((layer) => this.setBaseLayer(layer)),
+      "top-left",
+    );
 
     // 地図クリックで逆ジオコーディングをトリガーできるようにする。
     this.map.on("click", (e) => {
       this.clickHandler?.(e.lngLat.lng, e.lngLat.lat);
     });
+  }
+
+  /** ベースレイヤ（標準地図 / 衛星写真）を切り替える。 */
+  private setBaseLayer(layer: BaseLayer): void {
+    this.map.setLayoutProperty(
+      "gsi_std",
+      "visibility",
+      layer === "std" ? "visible" : "none",
+    );
+    this.map.setLayoutProperty(
+      "gsi_photo",
+      "visibility",
+      layer === "photo" ? "visible" : "none",
+    );
   }
 
   /** 地図クリック時のコールバックを登録する。 */

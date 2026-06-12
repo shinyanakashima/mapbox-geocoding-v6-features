@@ -208,6 +208,27 @@ body {
   color: #888;
 }
 
+/* --- 地図のベースレイヤ切替コントロール --- */
+.base-switch {
+  display: flex;
+  overflow: hidden;
+}
+.base-switch button {
+  border: none;
+  background: #fff;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text);
+}
+.base-switch button + button {
+  border-left: 1px solid var(--border);
+}
+.base-switch button.active {
+  background: var(--accent-2);
+  color: #fff;
+}
+
 /* --- 機能タグ (どの v6 機能由来かを示すチップ) --- */
 .feat {
   display: inline-block;
